@@ -1,0 +1,757 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerMatch | Career Management Platform</title>
+
+<style>
+:root{
+--primary:#7047eb;
+--dark:#5530c7;
+--light:#f5f2ff;
+--bg:#f7f8fc;
+--white:#fff;
+--text:#202033;
+--muted:#77788b;
+--border:#e9e7f1;
+--green:#15966a;
+--red:#db4b61;
+--shadow:0 8px 30px rgba(40,30,90,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#f5f1ff,#eef2ff)}
+.auth-card{width:100%;max-width:430px;background:white;padding:38px;border-radius:20px;box-shadow:var(--shadow)}
+.brand{font-size:26px;font-weight:800;color:var(--primary)}
+.brand span{color:#27243a}
+.auth-sub{color:var(--muted);margin:12px 0 25px;line-height:1.6}
+.auth-card h2{font-size:24px;margin:20px 0 10px}
+.field{margin:17px 0}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;outline:none;background:white}
+.field input:focus,.field textarea:focus{border-color:var(--primary)}
+.btn{padding:12px 18px;border-radius:9px;background:var(--primary);color:white;font-weight:700}
+.btn:hover{background:var(--dark)}
+.btn.full{width:100%}
+.btn.light{background:var(--light);color:var(--primary)}
+.auth-switch{text-align:center;margin-top:20px;font-size:14px;color:var(--muted)}
+.link{color:var(--primary);font-weight:700;cursor:pointer}
+.auth-message{font-size:13px;margin-top:12px;color:var(--red)}
+.app{min-height:100vh;display:flex}
+.sidebar{width:245px;background:white;border-right:1px solid var(--border);padding:25px 15px;position:fixed;left:0;top:0;bottom:0;z-index:5}
+.sidebar .brand{padding:5px 12px 28px;display:block}
+.nav-label{font-size:10px;color:#aaa;letter-spacing:1.5px;font-weight:800;padding:15px 12px 8px}
+.nav-btn{display:flex;align-items:center;gap:12px;padding:12px;border-radius:9px;color:#69687b;width:100%;text-align:left;background:transparent;margin:3px 0;font-size:14px}
+.nav-btn:hover,.nav-btn.active{background:var(--light);color:var(--primary);font-weight:700}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 35px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.topbar h1{font-size:25px}
+.topbar p{font-size:13px;color:var(--muted);margin-top:5px}
+.user-chip{background:white;padding:10px 14px;border-radius:10px;border:1px solid var(--border);font-size:13px}
+.page{display:none}
+.page.active{display:block}
+.welcome{background:linear-gradient(115deg,#7047eb,#9273f5);color:white;border-radius:17px;padding:27px;margin-bottom:22px}
+.welcome h2{font-size:23px;margin-bottom:8px}
+.welcome p{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.card{background:white;border:1px solid var(--border);border-radius:14px;padding:21px;box-shadow:var(--shadow)}
+.stat-title{color:var(--muted);font-size:12px}
+.stat-number{font-size:28px;font-weight:800;margin-top:10px}
+.stat-note{font-size:11px;color:var(--green);margin-top:5px}
+.section-title{font-size:17px;font-weight:750;margin-bottom:15px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.quick-card{cursor:pointer;transition:.2s;color:inherit;text-decoration:none}
+.quick-card:hover{transform:translateY(-3px);border-color:#c5b5ff}
+.quick-icon{font-size:25px;margin-bottom:13px}
+.quick-card h3{font-size:15px;margin-bottom:7px}
+.quick-card p{font-size:12px;color:var(--muted);line-height:1.6}
+.panel{background:white;border:1px solid var(--border);border-radius:14px;padding:23px;margin-bottom:18px;box-shadow:var(--shadow)}
+.panel h3{font-size:17px;margin-bottom:7px}
+.panel-desc{font-size:13px;color:var(--muted);margin-bottom:19px;line-height:1.6}
+.upload-box{border:2px dashed #cfc4f9;background:#faf9ff;border-radius:13px;padding:35px 15px;text-align:center;cursor:pointer}
+.upload-box strong{display:block;margin:12px 0 6px}
+.upload-box p{font-size:12px;color:var(--muted)}
+.upload-box input{display:none}
+textarea{resize:vertical;min-height:120px}
+.result-grid{display:grid;grid-template-columns:180px 1fr;gap:25px;align-items:center}
+.score-circle{width:155px;height:155px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:auto;position:relative}
+.score-circle:after{content:"";position:absolute;inset:12px;background:white;border-radius:50%}
+.score-circle strong,.score-circle span{position:relative;z-index:1}
+.score-circle strong{font-size:32px}
+.score-circle span{font-size:11px;color:var(--muted)}
+.progress-row{margin:13px 0}
+.progress-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.progress{height:7px;background:#eee;border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:var(--primary)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{background:#f0edff;color:#6341ce;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:650}
+.pill.missing{background:#fff0f1;color:#c34b60}
+.recommend-card{margin-bottom:12px}
+.recommend-card p{font-size:12px;color:var(--muted);margin:8px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:11px}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.task{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--border);font-size:13px}
+.task input{accent-color:var(--primary);width:17px;height:17px}
+.notice{padding:12px;border-radius:9px;font-size:13px;margin:12px 0;background:#f1edff;color:#5c40bd}
+.error{background:#fff0f0;color:#bd384e}
+.mobile-toggle{display:none;background:white;border:1px solid var(--border);padding:9px;border-radius:8px}
+.footer-note{font-size:11px;color:var(--muted);margin-top:20px;line-height:1.6}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%);transition:.2s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;width:100%;padding:20px 15px}
+.mobile-toggle{display:block}
+.topbar h1{font-size:20px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.quick-grid{grid-template-columns:1fr}
+.result-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<section id="loginScreen" class="auth-screen">
+<div class="auth-card">
+<div class="brand">Career<span>Match</span></div>
+<p class="auth-sub">Your career journey starts with the right direction.</p>
+
+<h2 id="authTitle">Welcome back</h2>
+<p class="auth-sub" id="authDescription">Sign in to access your career dashboard.</p>
+
+<form id="authForm">
+<div class="field hidden" id="nameField">
+<label>Full Name</label>
+<input id="name" placeholder="Enter your full name">
+</div>
+
+<div class="field">
+<label>Email Address</label>
+<input id="email" type="email" placeholder="name@example.com" required>
+</div>
+
+<div class="field">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password" required minlength="6">
+</div>
+
+<button class="btn full" id="authSubmit" type="submit">Sign In</button>
+<p id="authMessage" class="auth-message"></p>
+</form>
+
+<div class="auth-switch">
+<span id="switchText">Don't have an account?</span>
+<span class="link" id="switchAuth"> Create account</span>
+</div>
+</div>
+</section>
+
+<div id="application" class="app hidden">
+
+<aside class="sidebar" id="sidebar">
+<div class="brand">Career<span>Match</span></div>
+<div class="nav-label">WORKSPACE</div>
+<button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+<button class="nav-btn" data-page="analyzer">◈ Advanced ATS Analyzer</button>
+<button class="nav-btn" data-page="careers">◎ Career Recommendations</button>
+<button class="nav-btn" data-page="skills">◇ Skill Gap Analysis</button>
+<div class="nav-label">MY CAREER</div>
+<button class="nav-btn" data-page="roadmap">▤ Learning Roadmap</button>
+<button class="nav-btn" data-page="reports">▧ My Reports</button>
+<button class="nav-btn" data-page="jobs">⌕ Jobs & Internships</button>
+<button class="nav-btn" data-page="profile">♙ My Profile</button>
+<div style="position:absolute;bottom:20px;left:15px;right:15px">
+<button class="nav-btn" id="logoutBtn">↪ Sign Out</button>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:12px">
+<button class="mobile-toggle" id="mobileToggle">☰</button>
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<p id="pageSubtitle">Your career overview at a glance.</p>
+</div>
+</div>
+<div class="user-chip">♙ <span id="userName">User</span></div>
+</header>
+
+<section class="page active" id="dashboard">
+<div class="welcome">
+<h2>Welcome to CareerMatch 👋</h2>
+<p>Build a stronger resume, discover career opportunities and close your skill gaps.</p>
+</div>
+<div class="stats">
+<div class="card"><div class="stat-title">RESUME REPORTS</div><div class="stat-number" id="statReports">0</div><div class="stat-note">Your saved analyses</div></div>
+<div class="card"><div class="stat-title">LATEST ATS SCORE</div><div class="stat-number" id="statScore">--</div><div class="stat-note">Latest resume result</div></div>
+<div class="card"><div class="stat-title">SKILLS IDENTIFIED</div><div class="stat-number" id="statSkills">0</div><div class="stat-note">From your latest analysis</div></div>
+<div class="card"><div class="stat-title">CAREER TOOLS</div><div class="stat-number">6+</div><div class="stat-note">Tools available</div></div>
+</div>
+<h3 class="section-title">Explore Career Tools</h3>
+<div class="quick-grid">
+<div class="card quick-card" data-go="analyzer"><div class="quick-icon">📄</div><h3>Advanced ATS Analyzer</h3><p>Check resume structure, skills and keywords.</p></div>
+<div class="card quick-card" data-go="careers"><div class="quick-icon">🎯</div><h3>Career Recommendations</h3><p>Explore career paths matching your skills.</p></div>
+<div class="card quick-card" data-go="skills"><div class="quick-icon">📈</div><h3>Skill Gap Analysis</h3><p>Identify the skills you need for your target career.</p></div>
+<div class="card quick-card" data-go="roadmap"><div class="quick-icon">🗺️</div><h3>Learning Roadmap</h3><p>Track your learning tasks.</p></div>
+<div class="card quick-card" data-go="reports"><div class="quick-icon">📊</div><h3>My Reports</h3><p>View your previous resume reports.</p></div>
+<div class="card quick-card" data-go="jobs"><div class="quick-icon">💼</div><h3>Jobs & Internships</h3><p>Explore job and internship platforms.</p></div>
+</div>
+</section>
+
+<section class="page" id="analyzer">
+<div class="panel">
+<h3>Advanced Resume Analysis</h3>
+<p class="panel-desc">Upload your resume or paste its text. Add a job description for keyword matching.</p>
+<label class="upload-box" for="resumeFile">
+<div style="font-size:32px">📄</div>
+<strong>Upload your resume</strong>
+<p>PDF, DOCX or TXT · Maximum file size 5 MB</p>
+<p id="fileName">Click here to browse files</p>
+<input type="file" id="resumeFile" accept=".pdf,.docx,.txt">
+</label>
+<div class="field">
+<label>Or paste resume text</label>
+<textarea id="resumeText" placeholder="Paste your complete resume content here..."></textarea>
+</div>
+<div class="field">
+<label>Target Job Description (Optional)</label>
+<textarea id="jobDescription" placeholder="Paste the job description here..."></textarea>
+</div>
+<button class="btn" id="analyzeBtn">Analyze My Resume →</button>
+<div id="analysisMessage"></div>
+</div>
+<div id="analysisResult" class="panel hidden">
+<h3>Resume Analysis Report</h3>
+<p class="panel-desc">Your resume analysis results and improvement areas.</p>
+<div class="result-grid">
+<div class="score-circle" id="scoreCircle"><strong id="scoreValue">0</strong><span>ATS SCORE</span></div>
+<div>
+<h3>ATS Score Breakdown</h3>
+<div id="breakdown"></div>
+<p class="panel-desc" id="jobMatchResult"></p>
+</div>
+</div>
+<hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+<h3>Detected Skills</h3><div id="foundSkills" class="pills"></div>
+<h3 style="margin-top:22px">Missing Resume Sections</h3><div id="missingSections" class="pills"></div>
+<h3 style="margin-top:22px">Improvement Suggestions</h3><div id="suggestions"></div>
+<p class="footer-note">This is an educational ATS-style estimate, not a certified commercial ATS score.</p>
+</div>
+</section>
+
+<section class="page" id="careers">
+<div class="panel">
+<h3>Career Recommendations</h3>
+<p class="panel-desc">Enter your skills to discover suitable career paths.</p>
+<div class="field"><label>Your Current Skills</label><textarea id="careerSkills" placeholder="Example: HTML, CSS, JavaScript, Python, SQL"></textarea></div>
+<button class="btn" id="careerBtn">Find Matching Careers →</button>
+<div id="careerMessage"></div>
+</div>
+<div id="careerResults"></div>
+</section>
+
+<section class="page" id="skills">
+<div class="panel">
+<h3>Skill Gap Analysis</h3>
+<p class="panel-desc">Compare your skills with your target career requirements.</p>
+<div class="field"><label>Target Career</label>
+<select id="targetCareer">
+<option value="">Select a career</option>
+<option>Frontend Developer</option>
+<option>Backend Developer</option>
+<option>Data Analyst</option>
+<option>Java Developer</option>
+<option>Cybersecurity Analyst</option>
+<option>Machine Learning Engineer</option>
+</select></div>
+<div class="field"><label>Your Existing Skills</label><textarea id="gapSkills" placeholder="Enter skills separated by commas"></textarea></div>
+<button class="btn" id="gapBtn">Analyze Skill Gaps →</button>
+<div id="gapResults"></div>
+</div>
+</section>
+
+<section class="page" id="roadmap">
+<div class="panel">
+<h3>My Learning Roadmap</h3>
+<p class="panel-desc">Create a personal learning roadmap and track completed tasks.</p>
+<div class="field"><label>Roadmap Title</label><input id="roadmapTitle" placeholder="Example: Frontend Developer Roadmap"></div>
+<div class="field"><label>Learning Tasks (one task per line)</label><textarea id="roadmapTasks" placeholder="Learn HTML basics&#10;Practice CSS layouts&#10;Learn JavaScript&#10;Build a portfolio project"></textarea></div>
+<button class="btn" id="saveRoadmap">Save Roadmap</button>
+<div id="roadmapMessage"></div>
+</div>
+<div class="panel"><h3>Saved Roadmaps</h3><div id="roadmapList" class="empty">No roadmap saved yet.</div></div>
+</section>
+
+<section class="page" id="reports">
+<div class="panel">
+<h3>My Resume Reports</h3>
+<p class="panel-desc">Your previous resume analysis reports.</p>
+<div id="reportsList" class="empty">Loading reports...</div>
+</div>
+</section>
+
+<section class="page" id="jobs">
+<div class="panel">
+<h3>Jobs & Internship Search</h3>
+<p class="panel-desc">Explore external platforms to find opportunities.</p>
+<div class="quick-grid">
+<a class="card quick-card" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener"><div class="quick-icon">💼</div><h3>LinkedIn Jobs</h3><p>Professional job opportunities.</p></a>
+<a class="card quick-card" href="https://internshala.com/" target="_blank" rel="noopener"><div class="quick-icon">🎓</div><h3>Internshala</h3><p>Internships and fresher opportunities.</p></a>
+<a class="card quick-card" href="https://www.naukri.com/" target="_blank" rel="noopener"><div class="quick-icon">🔎</div><h3>Naukri</h3><p>Search jobs across industries.</p></a>
+<a class="card quick-card" href="https://www.ncs.gov.in/" target="_blank" rel="noopener"><div class="quick-icon">🏢</div><h3>National Career Service</h3><p>Government-supported career portal.</p></a>
+<a class="card quick-card" href="https://wellfound.com/jobs" target="_blank" rel="noopener"><div class="quick-icon">🚀</div><h3>Wellfound</h3><p>Startup job opportunities.</p></a>
+<a class="card quick-card" href="https://www.foundit.in/" target="_blank" rel="noopener"><div class="quick-icon">🌐</div><h3>Foundit</h3><p>Explore career opportunities.</p></a>
+</div>
+</div>
+</section>
+
+<section class="page" id="profile">
+<div class="panel">
+<h3>My Profile</h3>
+<p class="panel-desc">Manage your personal and career information.</p>
+<div class="field"><label>Full Name</label><input id="profileName"></div>
+<div class="field"><label>Email Address</label><input id="profileEmail" disabled></div>
+<div class="field"><label>Education</label><input id="profileEducation" placeholder="Your education"></div>
+<div class="field"><label>Skills</label><textarea id="profileSkills" placeholder="Enter skills separated by commas"></textarea></div>
+<button class="btn" id="saveProfile">Save Profile</button>
+<div id="profileMessage"></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+const API="http://localhost:5000/api";
+let token=localStorage.getItem("cm_token")||"";
+let currentUser=null;
+let isRegister=false;
+let roadmapsCache=[];
+
+function authHeaders(){
+return token?{Authorization:"Bearer "+token}:{};
+}
+
+async function api(path,options={}){
+const headers={...authHeaders(),...(options.headers||{})};
+if(options.body && !(options.body instanceof FormData)){
+headers["Content-Type"]="application/json";
+}
+const response=await fetch(API+path,{...options,headers});
+const data=await response.json().catch(()=>({message:"Unexpected server response."}));
+if(!response.ok)throw new Error(data.message||"Request failed.");
+return data;
+}
+
+function showMessage(id,message,error=false){
+const el=document.getElementById(id);
+el.innerHTML="";
+const div=document.createElement("div");
+div.className="notice"+(error?" error":"");
+div.textContent=message;
+el.appendChild(div);
+}
+
+function escapeHtml(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function setAuthMode(register){
+isRegister=register;
+document.getElementById("authTitle").textContent=register?"Create your account":"Welcome back";
+document.getElementById("authDescription").textContent=register?"Join CareerMatch and plan your career journey.":"Sign in to access your career dashboard.";
+document.getElementById("nameField").classList.toggle("hidden",!register);
+document.getElementById("name").required=register;
+document.getElementById("authSubmit").textContent=register?"Create Account":"Sign In";
+document.getElementById("switchText").textContent=register?"Already have an account?":"Don't have an account?";
+document.getElementById("switchAuth").textContent=register?" Sign in":" Create account";
+document.getElementById("authMessage").textContent="";
+}
+
+document.getElementById("switchAuth").addEventListener("click",()=>{
+setAuthMode(!isRegister);
+});
+
+document.getElementById("authForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+
+const message=document.getElementById("authMessage");
+const submit=document.getElementById("authSubmit");
+
+const payload={
+name:document.getElementById("name").value.trim(),
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+};
+
+submit.disabled=true;
+submit.textContent="Please wait...";
+message.textContent="";
+
+try{
+const data=await api(isRegister?"/auth/register":"/auth/login",{
+method:"POST",
+body:JSON.stringify(payload)
+});
+
+if(!data.token)throw new Error("Server did not return a login token.");
+
+token=data.token;
+localStorage.setItem("cm_token",token);
+currentUser=data.user||null;
+await openApplication();
+
+}catch(error){
+message.textContent=error.message;
+}finally{
+submit.disabled=false;
+submit.textContent=isRegister?"Create Account":"Sign In";
+}
+});
+
+async function openApplication(){
+document.getElementById("loginScreen").classList.add("hidden");
+document.getElementById("application").classList.remove("hidden");
+
+try{
+const data=await api("/auth/me");
+currentUser=data.user;
+document.getElementById("userName").textContent=currentUser.name||"User";
+fillProfile();
+await loadDashboard();
+}catch(error){
+logout();
+document.getElementById("authMessage").textContent=error.message;
+}
+}
+
+function logout(){
+token="";
+currentUser=null;
+localStorage.removeItem("cm_token");
+document.getElementById("application").classList.add("hidden");
+document.getElementById("loginScreen").classList.remove("hidden");
+document.getElementById("authForm").reset();
+setAuthMode(false);
+}
+
+document.getElementById("logoutBtn").addEventListener("click",logout);
+
+const pageDetails={
+dashboard:["Dashboard","Your career overview at a glance."],
+analyzer:["Advanced ATS Analyzer","Analyze your resume and improve its ATS readiness."],
+careers:["Career Recommendations","Explore career paths based on your skills."],
+skills:["Skill Gap Analysis","Identify the skills you need to grow."],
+roadmap:["Learning Roadmap","Organize your learning journey."],
+reports:["My Reports","Access your saved resume reports."],
+jobs:["Jobs & Internships","Explore external career opportunities."],
+profile:["My Profile","Manage your personal information."]
+};
+
+function navigate(page){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+document.getElementById("pageTitle").textContent=pageDetails[page][0];
+document.getElementById("pageSubtitle").textContent=pageDetails[page][1];
+document.getElementById("sidebar").classList.remove("open");
+if(page==="reports")loadReports();
+if(page==="roadmap")loadRoadmaps();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(btn=>{
+btn.addEventListener("click",()=>navigate(btn.dataset.page));
+});
+
+document.querySelectorAll("[data-go]").forEach(card=>{
+card.addEventListener("click",()=>navigate(card.dataset.go));
+});
+
+document.getElementById("mobileToggle").addEventListener("click",()=>{
+document.getElementById("sidebar").classList.toggle("open");
+});
+
+async function loadDashboard(){
+try{
+const data=await api("/reports");
+const reports=data.reports||[];
+document.getElementById("statReports").textContent=reports.length;
+if(reports.length){
+document.getElementById("statScore").textContent=reports[0].score+"%";
+document.getElementById("statSkills").textContent=(reports[0].foundSkills||[]).length;
+}
+}catch(error){
+console.log("Dashboard:",error.message);
+}
+}
+
+document.getElementById("resumeFile").addEventListener("change",e=>{
+const file=e.target.files[0];
+document.getElementById("fileName").textContent=file?file.name:"Click here to browse files";
+});
+
+document.getElementById("analyzeBtn").addEventListener("click",async()=>{
+const file=document.getElementById("resumeFile").files[0];
+const text=document.getElementById("resumeText").value.trim();
+const job=document.getElementById("jobDescription").value.trim();
+
+if(!file&&!text){
+showMessage("analysisMessage","Upload a resume or paste resume text first.",true);
+return;
+}
+
+const button=document.getElementById("analyzeBtn");
+button.disabled=true;
+button.textContent="Analyzing...";
+
+try{
+const form=new FormData();
+if(file)form.append("resume",file);
+if(text)form.append("resumeText",text);
+form.append("jobDescription",job);
+
+const data=await api("/resume/analyze",{method:"POST",body:form});
+renderAnalysis(data.result);
+document.getElementById("analysisResult").classList.remove("hidden");
+document.getElementById("analysisResult").scrollIntoView({behavior:"smooth"});
+document.getElementById("analysisMessage").innerHTML="";
+await loadDashboard();
+
+}catch(error){
+showMessage("analysisMessage",error.message,true);
+}finally{
+button.disabled=false;
+button.textContent="Analyze My Resume →";
+}
+});
+
+function renderAnalysis(r){
+document.getElementById("scoreValue").textContent=r.score;
+document.getElementById("scoreCircle").style.background=`conic-gradient(var(--primary) ${r.score*3.6}deg,#eee 0deg)`;
+
+const labels={sections:"Resume Sections",skills:"Skills",length:"Resume Length",impact:"Action Words"};
+
+document.getElementById("breakdown").innerHTML=Object.entries(r.breakdown||{}).map(([key,value])=>`
+<div class="progress-row">
+<div class="progress-head"><span>${labels[key]||key}</span><b>${value}</b></div>
+<div class="progress"><div style="width:${Math.min(100,Number(value))}%"></div></div>
+</div>`).join("");
+
+document.getElementById("foundSkills").innerHTML=(r.foundSkills||[]).map(s=>`<span class="pill">${escapeHtml(s)}</span>`).join("")||"No skills detected.";
+
+document.getElementById("missingSections").innerHTML=(r.missingSections||[]).map(s=>`<span class="pill missing">${escapeHtml(s)}</span>`).join("")||"All key sections detected.";
+
+document.getElementById("suggestions").innerHTML=(r.suggestions||[]).map(s=>`<div class="task">✦ ${escapeHtml(s)}</div>`).join("");
+
+document.getElementById("jobMatchResult").textContent=r.jobMatch===null?"No job description provided.":`Job description keyword match: ${r.jobMatch}%`;
+}
+
+document.getElementById("careerBtn").addEventListener("click",async()=>{
+const skills=document.getElementById("careerSkills").value.split(",").map(s=>s.trim()).filter(Boolean);
+
+if(!skills.length){
+showMessage("careerMessage","Please enter at least one skill.",true);
+return;
+}
+
+try{
+const data=await api("/careers/recommend",{method:"POST",body:JSON.stringify({skills})});
+document.getElementById("careerMessage").innerHTML="";
+document.getElementById("careerResults").innerHTML=(data.recommendations||[]).map(c=>`
+<div class="panel recommend-card">
+<h3>${escapeHtml(c.title)} <span class="pill">${c.matchPercentage}% match</span></h3>
+<p>${escapeHtml(c.description)}</p>
+<b style="font-size:12px">Matched Skills</b>
+<div class="pills">${(c.matchedSkills||[]).map(s=>`<span class="pill">${escapeHtml(s)}</span>`).join("")||"None yet"}</div>
+<b style="font-size:12px;display:block;margin-top:12px">Skills to Learn</b>
+<div class="pills">${(c.missingSkills||[]).map(s=>`<span class="pill missing">${escapeHtml(s)}</span>`).join("")||"No gaps identified"}</div>
+</div>`).join("");
+}catch(error){
+showMessage("careerMessage",error.message,true);
+}
+});
+
+document.getElementById("gapBtn").addEventListener("click",async()=>{
+const targetCareer=document.getElementById("targetCareer").value;
+const skills=document.getElementById("gapSkills").value.split(",").map(s=>s.trim()).filter(Boolean);
+
+if(!targetCareer){
+showMessage("gapResults","Please select a target career.",true);
+return;
+}
+
+try{
+const data=await api("/skills/gap",{method:"POST",body:JSON.stringify({targetCareer,skills})});
+document.getElementById("gapResults").innerHTML=`
+<div class="panel">
+<h3>${escapeHtml(data.targetCareer)}</h3>
+<div class="stat-number">${data.matchPercentage}%</div>
+<p class="panel-desc">Current skill match</p>
+<h3>Skills You Have</h3>
+<div class="pills">${(data.currentSkills||[]).map(s=>`<span class="pill">${escapeHtml(s)}</span>`).join("")||"None"}</div>
+<h3 style="margin-top:20px">Skills You Need</h3>
+<div class="pills">${(data.missingSkills||[]).map(s=>`<span class="pill missing">${escapeHtml(s)}</span>`).join("")||"No missing skills"}</div>
+</div>`;
+}catch(error){
+showMessage("gapResults",error.message,true);
+}
+});
+
+document.getElementById("saveRoadmap").addEventListener("click",async()=>{
+const title=document.getElementById("roadmapTitle").value.trim();
+const tasks=document.getElementById("roadmapTasks").value.split("\n").map(s=>s.trim()).filter(Boolean);
+
+if(!title||!tasks.length){
+showMessage("roadmapMessage","Enter a title and at least one task.",true);
+return;
+}
+
+try{
+const data=await api("/roadmap",{method:"POST",body:JSON.stringify({title,completedTasks:[]})});
+localStorage.setItem("cm_tasks_"+data.roadmap._id,JSON.stringify(tasks));
+document.getElementById("roadmapTitle").value="";
+document.getElementById("roadmapTasks").value="";
+showMessage("roadmapMessage","Roadmap saved successfully!");
+await loadRoadmaps();
+}catch(error){
+showMessage("roadmapMessage",error.message,true);
+}
+});
+
+async function loadRoadmaps(){
+try{
+const data=await api("/roadmap");
+roadmapsCache=data.roadmaps||[];
+const container=document.getElementById("roadmapList");
+
+if(!roadmapsCache.length){
+container.className="empty";
+container.textContent="No roadmap saved yet.";
+return;
+}
+
+container.className="";
+container.innerHTML=roadmapsCache.map(r=>{
+const tasks=JSON.parse(localStorage.getItem("cm_tasks_"+r._id)||"[]");
+const completed=r.completedTasks||[];
+
+return `<div class="panel">
+<h3>${escapeHtml(r.title)}</h3>
+${tasks.length?tasks.map((task,i)=>`
+<label class="task">
+<input type="checkbox" data-roadmap="${r._id}" data-task="${i}" ${completed.includes(String(i))?"checked":""}>
+${escapeHtml(task)}
+</label>`).join(""):"<p class='panel-desc'>No task details saved on this device.</p>"}
+</div>`;
+}).join("");
+
+container.querySelectorAll("[data-roadmap]").forEach(input=>{
+input.addEventListener("change",async()=>{
+const roadmap=roadmapsCache.find(r=>r._id===input.dataset.roadmap);
+let completed=roadmap.completedTasks||[];
+completed=input.checked?[...completed,input.dataset.task]:completed.filter(x=>x!==input.dataset.task);
+
+try{
+await api("/roadmap/"+roadmap._id,{method:"PUT",body:JSON.stringify({completedTasks:completed})});
+roadmap.completedTasks=completed;
+}catch(error){
+input.checked=!input.checked;
+alert(error.message);
+}
+});
+});
+}catch(error){
+showMessage("roadmapMessage",error.message,true);
+}
+}
+
+async function loadReports(){
+const container=document.getElementById("reportsList");
+
+try{
+const data=await api("/reports");
+const reports=data.reports||[];
+
+if(!reports.length){
+container.className="empty";
+container.textContent="No reports yet. Analyze your first resume to get started.";
+return;
+}
+
+container.className="table-wrap";
+container.innerHTML=`
+<table>
+<thead><tr><th>Resume</th><th>ATS Score</th><th>Skills</th><th>Date</th><th>Action</th></tr></thead>
+<tbody>
+${reports.map(r=>`
+<tr>
+<td>${escapeHtml(r.fileName)}</td>
+<td><b>${r.score}%</b></td>
+<td>${(r.foundSkills||[]).length}</td>
+<td>${new Date(r.createdAt).toLocaleDateString()}</td>
+<td><button class="btn light delete-report" data-id="${r._id}">Delete</button></td>
+</tr>`).join("")}
+</tbody>
+</table>`;
+
+container.querySelectorAll(".delete-report").forEach(btn=>{
+btn.addEventListener("click",async()=>{
+if(!confirm("Delete this report?"))return;
+try{
+await api("/reports/"+btn.dataset.id,{method:"DELETE"});
+await loadReports();
+await loadDashboard();
+}catch(error){
+alert(error.message);
+}
+});
+});
+
+}catch(error){
+container.textContent=error.message;
+}
+}
+
+function fillProfile(){
+if(!currentUser)return;
+document.getElementById("profileName").value=currentUser.name||"";
+document.getElementById("profileEmail").value=currentUser.email||"";
+document.getElementById("profileEducation").value=currentUser.education||"";
+document.getElementById("profileSkills").value=(currentUser.skills||[]).join(", ");
+}
+
+document.getElementById("saveProfile").addEventListener("click",async()=>{
+try{
+const payload={
+name:document.getElementById("profileName").value.trim(),
+education:document.getElementById("profileEducation").value.trim(),
+skills:document.getElementById("profileSkills").value.split(",").map(s=>s.trim()).filter(Boolean)
+};
+
+const data=await api("/profile",{method:"PUT",body:JSON.stringify(payload)});
+currentUser=data.user;
+document.getElementById("userName").textContent=currentUser.name;
+showMessage("profileMessage","Profile updated successfully!");
+
+}catch(error){
+showMessage("profileMessage",error.message,true);
+}
+});
+
+if(token){
+openApplication();
+}
+</script>
+
+</body>
+</html>
